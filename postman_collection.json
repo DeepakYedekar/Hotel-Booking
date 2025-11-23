@@ -1,0 +1,462 @@
+{
+  "info": {
+    "_postman_id": "hotel-booking-api-001",
+    "name": "Hotel Booking API",
+    "description": "Complete API collection for Hotel Booking System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hotelId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hotel.com\",\n  \"password\": \"Admin@123\",\n  \"name\": \"Admin User\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('Token saved:', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hotel.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hotels",
+      "item": [
+        {
+          "name": "Create Hotel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.hotel && jsonData.data.hotel._id) {",
+                  "    pm.collectionVariables.set('hotelId', jsonData.data.hotel._id);",
+                  "    console.log('Hotel ID saved:', jsonData.data.hotel._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Grand Palace Hotel\",\n  \"description\": \"Luxury 5-star hotel in Mumbai\",\n  \"latitude\": 19.076,\n  \"longitude\": 72.8777,\n  \"address\": \"123 Marine Drive\",\n  \"city\": \"Mumbai\",\n  \"country\": \"India\",\n  \"defaultPrice\": 100,\n  \"currency\": \"INR\",\n  \"amenities\": [\"WiFi\", \"Pool\", \"Spa\", \"Restaurant\", \"Gym\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hotels",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels"]
+            }
+          }
+        },
+        {
+          "name": "Search Hotels",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hotels/search?latitude=19.076&longitude=72.8777&startDate=2025-09-07&endDate=2025-09-09&maxDistance=10000&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "search"],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "19.076"
+                },
+                {
+                  "key": "longitude",
+                  "value": "72.8777"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2025-09-07"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-09-09"
+                },
+                {
+                  "key": "maxDistance",
+                  "value": "10000"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Hotel by ID",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hotels/{{hotelId}}?startDate=2025-09-07&endDate=2025-09-09",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "{{hotelId}}"],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-09-07"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-09-09"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Hotel",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Grand Palace Hotel - Updated\",\n  \"defaultPrice\": 150\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hotels/{{hotelId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "{{hotelId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get All Hotels (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/hotels?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Hotel",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/hotels/{{hotelId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["hotels", "{{hotelId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pricing",
+      "item": [
+        {
+          "name": "Set Special Prices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hotelId\": \"{{hotelId}}\",\n  \"prices\": [\n    {\n      \"date\": \"2025-09-08\",\n      \"price\": 200,\n      \"reason\": \"Festival Season\"\n    },\n    {\n      \"date\": \"2025-12-31\",\n      \"price\": 500,\n      \"reason\": \"New Year Eve\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pricing/special",
+              "host": ["{{baseUrl}}"],
+              "path": ["pricing", "special"]
+            }
+          }
+        },
+        {
+          "name": "Set Price Range",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hotelId\": \"{{hotelId}}\",\n  \"startDate\": \"2025-12-20\",\n  \"endDate\": \"2025-12-31\",\n  \"price\": 250,\n  \"reason\": \"Christmas Week\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pricing/special/range",
+              "host": ["{{baseUrl}}"],
+              "path": ["pricing", "special", "range"]
+            }
+          }
+        },
+        {
+          "name": "Calculate Price",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pricing/calculate/{{hotelId}}?startDate=2025-09-07&endDate=2025-09-09",
+              "host": ["{{baseUrl}}"],
+              "path": ["pricing", "calculate", "{{hotelId}}"],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-09-07"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-09-09"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Special Prices",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pricing/special/{{hotelId}}?startDate=2025-09-01&endDate=2025-09-30",
+              "host": ["{{baseUrl}}"],
+              "path": ["pricing", "special", "{{hotelId}}"],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2025-09-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2025-09-30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Default Price",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 120\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pricing/default/{{hotelId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pricing", "default", "{{hotelId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Special Prices",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hotelId\": \"{{hotelId}}\",\n  \"dates\": [\"2025-09-08\", \"2025-12-31\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pricing/special",
+              "host": ["{{baseUrl}}"],
+              "path": ["pricing", "special"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
